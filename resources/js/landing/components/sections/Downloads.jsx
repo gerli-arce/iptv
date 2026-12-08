@@ -4,6 +4,8 @@ import Button from "../ui/Button";
 import { PhoneFrame } from "../ui/DeviceFrame";
 import { PLAY_STORE_URL, SHOWCASE, STEPS } from "../../data/constants";
 import { InstallAction } from "../../../spa/InstallApp";
+import { useSeasonal } from "../../seasonal/SeasonalContext";
+import { CardOrnament, PhoneBaseDecor } from "../../seasonal/christmas/ChristmasDecorations";
 
 const fadeInUp = {
     hidden: { opacity: 0, y: 24 },
@@ -20,8 +22,17 @@ const PlayIcon = ({ className }) => (
 );
 
 const Downloads = ({ onOpenManual }) => {
+    const seasonal = useSeasonal();
+    const xmasDecor = seasonal.christmas && seasonal.decorations;
+
     return (
-        <section id="downloads" className="scroll-mt-0 border-t-8 border-[#17171c] py-20 sm:py-28">
+        <section id="downloads" className={`scroll-mt-0 border-t-8 border-[#17171c] py-20 sm:py-28${xmasDecor ? " relative overflow-hidden" : ""}`}>
+            {xmasDecor && (
+                <>
+                    <CardOrnament tone="red" className="left-[3%] top-0 hidden w-[64px] lg:block" />
+                    <CardOrnament tone="gold" className="right-[4%] top-0 hidden w-[56px] -scale-x-100 md:block" />
+                </>
+            )}
             <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
                 <motion.div
                     variants={fadeInUp}
@@ -29,9 +40,19 @@ const Downloads = ({ onOpenManual }) => {
                     whileInView="show"
                     viewport={{ once: true, amount: 0.2 }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    className="order-2 lg:order-1"
+                    className={`order-2 lg:order-1${xmasDecor ? " relative pb-8" : ""}`}
                 >
-                    <PhoneFrame src={SHOWCASE.phone} alt="App Fastnet Player en el celular: TV por internet, películas y series" />
+                    {xmasDecor && (
+                        <div className="pointer-events-none absolute left-1/2 top-[45%] h-[70%] w-[90%] max-w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,96,101,0.4),rgba(229,57,53,0.1)_50%,transparent_72%)] blur-2xl xmas-glow" />
+                    )}
+                    {xmasDecor ? (
+                        <div className="relative mx-auto w-fit">
+                            <PhoneFrame src={SHOWCASE.phone} alt="App Fastnet Player en el celular: TV por internet, películas y series" />
+                            <PhoneBaseDecor />
+                        </div>
+                    ) : (
+                        <PhoneFrame src={SHOWCASE.phone} alt="App Fastnet Player en el celular: TV por internet, películas y series" />
+                    )}
                 </motion.div>
 
                 <motion.div
@@ -68,7 +89,7 @@ const Downloads = ({ onOpenManual }) => {
                         ))}
                     </ol>
 
-                    <div className="space-y-4 rounded-2xl border border-coral/25 bg-coral/[0.06] p-5">
+                    <div className={`space-y-4 rounded-2xl border border-coral/25 bg-coral/[0.06] p-5${xmasDecor ? " xmas-gold-edge" : ""}`}>
                         <p className="text-base font-semibold text-white sm:text-lg">
                             Descarga nuestra aplicación oficial desde Play Store
                         </p>

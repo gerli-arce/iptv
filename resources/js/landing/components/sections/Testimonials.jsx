@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Quote } from "lucide-react";
 import { TESTIMONIALS } from "../../data/constants";
+import { useSeasonal } from "../../seasonal/SeasonalContext";
+import { SnowDivider } from "../../seasonal/christmas/ChristmasDecorations";
 
 const Testimonials = () => {
   const [active, setActive] = useState(0);
@@ -13,10 +15,12 @@ const Testimonials = () => {
   }, [active, total]);
 
   const current = TESTIMONIALS.items[active];
+  const seasonal = useSeasonal();
 
   return (
     <section id="testimonials" className="scroll-mt-0 border-t-8 border-[#17171c] py-20 sm:py-28">
       <div className="mx-auto w-full max-w-3xl px-4 text-center sm:px-6">
+        {seasonal.christmas && seasonal.decorations && <SnowDivider className="mb-4" />}
         <h2 className="font-mono text-xs font-normal uppercase tracking-[0.18em] text-coral">
           {TESTIMONIALS.title}
         </h2>

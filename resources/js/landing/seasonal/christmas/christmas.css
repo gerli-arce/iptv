@@ -1,0 +1,170 @@
+/* Tema navideno de la landing. Todo cuelga de .xmas: sin el tema activo nada de esto aplica. */
+
+.xmas {
+  --xmas-bg: #09090b;
+  --xmas-coral: #ff6065;
+  --xmas-red: #e53935;
+  --xmas-gold: #cba65a;
+  --xmas-pine: #174c35;
+  --xmas-snow: #f5f5f5;
+  --xmas-warm: #ffd89b;
+}
+
+/* ---------- Luces del menu ---------- */
+.xmas .xmas-bulb {
+  position: absolute;
+  top: 10px;
+  width: 7px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 48% 48% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 40% 35%, #fff 0 12%, var(--bulb) 45%, var(--bulb-deep) 100%);
+  box-shadow: 0 0 6px 1px var(--bulb-glow), 0 0 16px 3px var(--bulb-halo);
+  animation: xmasTwinkle var(--xmas-dur, 3s) ease-in-out var(--xmas-delay, 0s) infinite;
+}
+
+.xmas .xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 5px;
+  height: 4px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(90deg, #2a2a2e, #4a4a50, #2a2a2e);
+}
+
+.xmas .xmas-bulb--warm { --bulb: #ffd89b; --bulb-deep: #d99a3e; --bulb-glow: rgba(255, 216, 155, 0.9); --bulb-halo: rgba(255, 200, 120, 0.35); }
+.xmas .xmas-bulb--gold { --bulb: #e8c678; --bulb-deep: #a9802e; --bulb-glow: rgba(232, 198, 120, 0.85); --bulb-halo: rgba(203, 166, 90, 0.3); }
+.xmas .xmas-bulb--red { --bulb: #ff5a52; --bulb-deep: #a3191c; --bulb-glow: rgba(255, 96, 101, 0.85); --bulb-halo: rgba(229, 57, 53, 0.35); }
+.xmas .xmas-bulb--coral { --bulb: #ff8a85; --bulb-deep: #c4383c; --bulb-glow: rgba(255, 138, 133, 0.85); --bulb-halo: rgba(255, 96, 101, 0.3); }
+
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 1; filter: brightness(1); }
+  45% { opacity: 0.45; filter: brightness(0.7); box-shadow: 0 0 2px 0 var(--bulb-glow); }
+  60% { opacity: 0.55; filter: brightness(0.75); box-shadow: 0 0 3px 0 var(--bulb-glow); }
+}
+
+/* ---------- Nieve acumulada sobre bordes superiores ---------- */
+.xmas .xmas-snowcap::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 14px;
+  right: 14px;
+  top: -6px;
+  height: 11px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12 L0 7 C8 2 18 5 24 6 C32 1 44 3 52 6 C60 4 66 1 76 5 C86 2 96 3 102 6 C112 1 124 4 132 6 C140 3 150 2 160 7 L160 12 Z' fill='%23f5f5f5'/%3E%3C/svg%3E");
+  background-size: 160px 100%;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  opacity: 0.92;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 40%, transparent 52%, transparent 62%, #000 74%, #000 90%, transparent);
+}
+
+/* ---------- Logo ---------- */
+.xmas .xmas-hat {
+  transform: rotate(-38deg);
+  transform-origin: 50% 80%;
+}
+
+/* ---------- Adornos que se balancean ---------- */
+.xmas .xmas-sway {
+  transform-box: view-box;
+  animation: xmasSway 6s ease-in-out infinite;
+}
+
+@keyframes xmasSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+/* ---------- Linterna y resplandores ---------- */
+.xmas .xmas-flicker {
+  animation: xmasFlicker 4.5s ease-in-out infinite;
+}
+
+.xmas .xmas-flame {
+  transform-box: view-box;
+  animation: xmasFlame 2.8s ease-in-out infinite;
+}
+
+.xmas .xmas-glow {
+  animation: xmasGlow 7s ease-in-out infinite;
+}
+
+@keyframes xmasFlicker {
+  0%, 100% { opacity: 1; }
+  30% { opacity: 0.82; }
+  55% { opacity: 0.95; }
+  75% { opacity: 0.78; }
+}
+
+@keyframes xmasFlame {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  35% { transform: scale(0.94, 1.05) skewX(2deg); }
+  70% { transform: scale(1.04, 0.96) skewX(-2deg); }
+}
+
+@keyframes xmasGlow {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+/* ---------- Titulo del hero ---------- */
+.xmas .xmas-hero-light {
+  background: radial-gradient(ellipse at 35% 45%, rgba(255, 96, 101, 0.2), rgba(229, 57, 53, 0.06) 45%, transparent 70%);
+}
+
+/* ---------- Tarjetas de planes ---------- */
+.xmas .xmas-plan {
+  box-shadow: 0 0 0 1px rgba(203, 166, 90, 0.16), 0 24px 70px rgba(0, 0, 0, 0.45), 0 0 50px rgba(255, 216, 155, 0.05);
+}
+
+.xmas .xmas-plan--featured {
+  box-shadow: 0 0 0 1px rgba(203, 166, 90, 0.32), 0 30px 90px rgba(255, 96, 101, 0.18), 0 0 60px rgba(255, 216, 155, 0.1);
+}
+
+.xmas .xmas-gold-edge {
+  position: relative;
+}
+
+.xmas .xmas-gold-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgba(203, 166, 90, 0.55), transparent 30%, transparent 70%, rgba(203, 166, 90, 0.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* ---------- Sin movimiento: bandera animations=false o preferencia del sistema ---------- */
+.xmas-static .xmas-bulb,
+.xmas-static .xmas-sway,
+.xmas-static .xmas-flicker,
+.xmas-static .xmas-flame,
+.xmas-static .xmas-glow {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas .xmas-bulb,
+  .xmas .xmas-sway,
+  .xmas .xmas-flicker,
+  .xmas .xmas-flame,
+  .xmas .xmas-glow {
+    animation: none !important;
+  }
+}
+
+/* Variante para tarjetas con overflow-hidden: la nieve se apoya por dentro del borde. */
+.xmas .xmas-snowcap--inset::before {
+  top: 0;
+  height: 9px;
+}

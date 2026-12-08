@@ -12,6 +12,9 @@ import Testimonials from "./components/sections/Testimonials";
 import FloatingActions from "./components/ui/FloatingActions";
 import { DEMO_LEAD, FOOTER_LINKS, FOOTER_TEXT, TRIAL_ENABLED, TRIAL_URL, planLead } from "./data/constants";
 import { InstallHost } from "../spa/InstallApp";
+import SeasonalTheme from "./seasonal/SeasonalTheme";
+import { useSeasonal } from "./seasonal/SeasonalContext";
+import { FooterGreeting } from "./seasonal/christmas/ChristmasDecorations";
 
 const TRIAL_HASH = "#prueba-gratis";
 
@@ -34,6 +37,7 @@ function LandingApp() {
   };
 
   return (
+    <SeasonalTheme>
     <div className="relative min-h-screen overflow-x-hidden bg-ink font-display text-zinc-100 antialiased selection:bg-coral/30">
       <ManualModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <LeadModal lead={lead} onClose={closeLead} />
@@ -50,24 +54,34 @@ function LandingApp() {
           <Testimonials />
           <Faq />
         </main>
-        <footer className="border-t border-white/[0.06] py-6">
-          <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
-            <nav aria-label="Enlaces legales" className="mb-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-400">
-              {FOOTER_LINKS.map((link) => (
-                <a key={link.href} href={link.href} className="transition hover:text-white">
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-            <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-              {FOOTER_TEXT}
-            </p>
-          </div>
-        </footer>
+        <Footer />
 
         <FloatingActions onOpenManual={() => setIsModalOpen(true)} />
       </div>
     </div>
+    </SeasonalTheme>
+  );
+}
+
+function Footer() {
+  const { christmas } = useSeasonal();
+
+  return (
+    <footer className="border-t border-white/[0.06] py-6">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        {christmas && <FooterGreeting />}
+        <nav aria-label="Enlaces legales" className="mb-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-zinc-400">
+          {FOOTER_LINKS.map((link) => (
+            <a key={link.href} href={link.href} className="transition hover:text-white">
+              {link.label}
+            </a>
+          ))}
+        </nav>
+        <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+          {FOOTER_TEXT}
+        </p>
+      </div>
+    </footer>
   );
 }
 

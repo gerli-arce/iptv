@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { Check, Crown } from "lucide-react";
 import Button from "../ui/Button";
 import { PRICING } from "../../data/constants";
+import { useSeasonal } from "../../seasonal/SeasonalContext";
+import { CardOrnament, SnowDivider } from "../../seasonal/christmas/ChristmasDecorations";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 24 },
@@ -9,6 +11,13 @@ const fadeInUp = {
 };
 
 const Pricing = ({ onSelectPlan }) => {
+  const seasonal = useSeasonal();
+  const xmasDecor = seasonal.christmas && seasonal.decorations;
+
+  // Solo presentacion: precios, beneficios y CTAs son los de PRICING.
+  const xmasCard = (plan) =>
+    xmasDecor ? ` xmas-snowcap xmas-snowcap--inset xmas-gold-edge ${plan.highlighted ? "xmas-plan--featured" : "xmas-plan"}` : "";
+
   return (
     <section id="pricing" className="scroll-mt-0 border-t-8 border-[#17171c] py-20 sm:py-28">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -20,13 +29,20 @@ const Pricing = ({ onSelectPlan }) => {
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto max-w-2xl space-y-4 text-center"
         >
+          {xmasDecor && <SnowDivider />}
           <h2 className="text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
             {PRICING.title}
           </h2>
           <p className="text-base text-zinc-400">{PRICING.subtitle}</p>
         </motion.div>
 
-        <div className="mx-auto mt-14 grid max-w-4xl items-center gap-4 lg:grid-cols-2">
+        <div className={`mx-auto mt-14 grid max-w-4xl items-center gap-4 lg:grid-cols-2${xmasDecor ? " relative" : ""}`}>
+          {xmasDecor && (
+            <>
+              <CardOrnament tone="red" className="-left-3 -top-12 z-10 hidden sm:block" />
+              <CardOrnament tone="gold" className="-right-3 -top-14 z-10 hidden -scale-x-100 sm:block" />
+            </>
+          )}
           {PRICING.plans.map((plan, index) => (
             <motion.div
               key={plan.name}
@@ -43,7 +59,7 @@ const Pricing = ({ onSelectPlan }) => {
                 plan.highlighted
                   ? "border-coral/50 bg-[#110b0c] lg:scale-[1.04] shadow-[0_0_0_1px_rgba(255,99,99,0.15),0_30px_90px_rgba(255,99,99,0.15)]"
                   : "border-white/10 bg-white/[0.025]"
-              }`}
+              }${xmasCard(plan)}`}
             >
               {plan.highlighted && (
                 <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-coral/25 blur-3xl" />

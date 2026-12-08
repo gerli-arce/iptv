@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import { TvFrame } from "../ui/DeviceFrame";
 import { FEATURES, SHOWCASE } from "../../data/constants";
+import { useSeasonal } from "../../seasonal/SeasonalContext";
+import { CardOrnament } from "../../seasonal/christmas/ChristmasDecorations";
 
 const icons = {
   Tv,
@@ -25,6 +27,9 @@ const fadeInUp = {
 };
 
 const Features = () => {
+  const seasonal = useSeasonal();
+  const xmasDecor = seasonal.christmas && seasonal.decorations;
+
   return (
     <section id="features" className="scroll-mt-0 border-t-8 border-[#17171c] py-20 sm:py-28">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20">
@@ -67,7 +72,9 @@ const Features = () => {
           whileInView="show"
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
+          className={xmasDecor ? "relative" : undefined}
         >
+          {xmasDecor && <CardOrnament tone="red" className="-right-2 -top-10 z-10 w-[58px] -scale-x-100" />}
           <TvFrame src={SHOWCASE.tv} alt="Fastnet Player en Smart TV: canales en vivo en HD y 4K" />
         </motion.div>
       </div>
