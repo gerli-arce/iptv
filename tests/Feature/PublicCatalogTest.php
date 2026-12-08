@@ -27,7 +27,7 @@ class PublicCatalogTest extends TestCase
         Cache::flush();
     }
 
-    private function fakePanel(bool $empty = false): void
+    private function fakePanel(bool $empty = false, array $webSections = []): void
     {
         $data = $empty ? [] : [
             'get_live_categories' => [
@@ -55,7 +55,7 @@ class PublicCatalogTest extends TestCase
             'panel.test/*' => fn (Request $request) => Http::response($data[$request->data()['action'] ?? ''] ?? []),
             'admin.test/*' => Http::response(['sections' => [[
                 'items' => [['content_type' => 'movie', 'external_id' => '99', 'custom_title' => 'Del feed', 'custom_image' => 'https://image.tmdb.org/t/p/w400/f.jpg', 'active' => true]],
-            ]]]),
+            ]], 'web_sections' => $webSections]),
         ]);
     }
 
@@ -144,6 +144,27 @@ class PublicCatalogTest extends TestCase
             ->assertJsonPath('source', 'feed');
 
         Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'panel.test'));
+    }
+
+    public function test_admin_chosen_channels_replace_the_full_list_in_their_order(): void
+    {
+        $this->fakePanel(webSections: [[
+            'content_type' => 'live',
+            'items' => [
+                ['content_type' => 'live', 'external_id' => '13', 'custom_title' => 'Otro canal', 'custom_image' => 'https://cdn.test/otro.png', 'active' => true],
+                ['content_type' => 'live', 'external_id' => '11', 'custom_title' => 'America TV HD', 'custom_image' => null, 'active' => true],
+                ['content_type' => 'live', 'external_id' => '77', 'custom_title' => 'Canal XXX', 'active' => true],
+            ],
+        ]]);
+
+        $data = $this->getJson('/api/public/catalog')->json();
+
+        $this->assertTrue($data['curated']);
+        $this->assertSame([13, 11], array_column($data['channels'], 'id'));
+        $this->assertSame('Nacionales', $data['channels'][1]['category']);
+        // Sin imagen propia, usa el logo del catalogo.
+        $this->assertSame('https://iptv.fastnetperu.com.pe/logos/a.png', $data['channels'][1]['logo']);
+        $this->assertSame(2, $data['counts']['channels']);
     }
 
     public function test_service_result_matches_endpoint(): void

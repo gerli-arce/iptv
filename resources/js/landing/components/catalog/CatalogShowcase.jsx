@@ -53,9 +53,9 @@ const ChannelTile = ({ channel, onOpen, className = "flex" }) => (
 );
 
 const SkeletonGrid = () => (
-  <div aria-hidden="true" className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-    {Array.from({ length: 12 }, (_, i) => (
-      <div key={i} className="fp-skeleton aspect-[16/12] rounded-xl" />
+  <div aria-hidden="true" className="flex flex-wrap justify-center gap-3">
+    {Array.from({ length: 6 }, (_, i) => (
+      <div key={i} className="fp-skeleton aspect-[16/12] w-[calc(50%-6px)] rounded-xl min-[480px]:w-[calc(33.333%-8px)] md:w-[200px] lg:w-[208px]" />
     ))}
   </div>
 );
@@ -111,17 +111,27 @@ const CatalogShowcase = ({ onSelect }) => {
       {fallbackAnchors}
 
       {(status === "loading" || channels.length > 0) && (
-        <div id="en-vivo" className="mx-auto w-full max-w-[1400px] scroll-mt-24 space-y-6 px-4 md:px-10">
-          <SectionTitle icon={Radio} kicker="TV en vivo" title="Canales en vivo ahora">
-            {counts.channels > CHANNELS_SHOWN && (
-              <p className="text-sm text-zinc-400">
-                <span className="font-semibold text-white">{fmt(counts.channels)}</span> canales disponibles
-              </p>
-            )}
-          </SectionTitle>
+        <div id="en-vivo" className="mx-auto w-full max-w-[1400px] scroll-mt-28 space-y-7 px-4 md:px-10">
+          <div className="mx-auto max-w-2xl space-y-3 text-center">
+            <p className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-coral">
+              <Radio className="h-3.5 w-3.5" />
+              Demostración · TV en vivo
+            </p>
+            <h2 className="text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">Nuestros canales exclusivos</h2>
+            <p className="text-base text-zinc-400">
+              Una muestra de lo que verás en Fastnet Player.{" "}
+              {counts.channels > channels.length
+                ? `Con tu cuenta accedes a los ${fmt(counts.channels)} canales.`
+                : "Con tu cuenta accedes a más de 150 canales en HD."}
+            </p>
+          </div>
 
-          {categories.length > 1 && (
-            <div className="fp-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" role="tablist" aria-label="Categorías de canales">
+          {!data?.curated && categories.length > 1 && (
+            <div
+              className="fp-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:justify-center md:px-0"
+              role="tablist"
+              aria-label="Categorías de canales"
+            >
               {[ALL, ...categories].map((name) => (
                 <button
                   key={name}
@@ -144,28 +154,31 @@ const CatalogShowcase = ({ onSelect }) => {
           {status === "loading" ? (
             <SkeletonGrid />
           ) : (
-            <div className="grid grid-cols-2 gap-3 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+            // Centrado: con pocos canales de demostracion quedan al medio y no pegados a la izquierda.
+            <div className="flex flex-wrap justify-center gap-3">
               {visible.map((channel, index) => (
                 <ChannelTile
                   key={channel.id}
                   channel={channel}
                   // En el celular basta con 8 canales; el resto aparece desde tablet.
-                  className={index < CHANNELS_SHOWN_MOBILE ? "flex" : "hidden md:flex"}
+                  className={`${index < CHANNELS_SHOWN_MOBILE ? "flex" : "hidden md:flex"} w-[calc(50%-6px)] min-[480px]:w-[calc(33.333%-8px)] md:w-[200px] lg:w-[208px]`}
                   onOpen={() => open("live", channel)}
                 />
               ))}
             </div>
           )}
 
-          {counts.channels > CHANNELS_SHOWN && (
-            <button
-              type="button"
-              onClick={() => onSelect({ kind: "live", all: true, title: "Todos los canales", category: `${fmt(counts.channels)} canales en vivo` })}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-coral-soft transition hover:gap-3 hover:text-white"
-            >
-              Ver los {fmt(counts.channels)} canales
-              <ArrowRight className="h-4 w-4" />
-            </button>
+          {status === "ready" && (
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => onSelect({ kind: "live", all: true, title: "Todos los canales", category: counts.channels > channels.length ? `${fmt(counts.channels)} canales en vivo` : "Más de 150 canales en vivo" })}
+                className="inline-flex items-center gap-2 rounded-full border border-coral/30 bg-coral/10 px-5 py-2.5 text-sm font-semibold text-coral-soft transition hover:gap-3 hover:border-coral/60 hover:text-white"
+              >
+                {counts.channels > channels.length ? `Ver los ${fmt(counts.channels)} canales` : "Ver todos los canales"}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
           )}
         </div>
       )}

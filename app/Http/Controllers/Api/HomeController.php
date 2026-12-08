@@ -10,6 +10,12 @@ use Illuminate\Http\JsonResponse;
 
 class HomeController extends Controller
 {
+    /** Ajustes que nunca salen en el JSON publico: credenciales de la linea de catalogo y cualquier secreto. */
+    private const PRIVATE_SETTINGS = '/^catalog_(username|password)$|password|secret|token|api_?key/i';
+
+    /** Secciones solo para la pagina web (vitrina publica): su slug empieza con "web-". Las apps no las reciben. */
+    private const WEB_PREFIX = 'web-';
+
     public function index(): JsonResponse
     {
         $moment = now();
@@ -27,16 +33,22 @@ class HomeController extends Controller
             ])
             ->get();
 
+        [$webSections, $sections] = $sections->partition(
+            fn (HomeSection $section) => str_starts_with((string) $section->slug, self::WEB_PREFIX)
+        );
+
         $settings = AppSetting::query()
             ->orderBy("key")
             ->get()
+            ->reject(fn (AppSetting $setting) => preg_match(self::PRIVATE_SETTINGS, (string) $setting->key))
             ->mapWithKeys(fn (AppSetting $setting) => [
                 $setting->key => $setting->typedValue(),
             ]);
 
         return response()->json([
             "banners" => $banners,
-            "sections" => $sections,
+            "sections" => $sections->values(),
+            "web_sections" => $webSections->values(),
             "settings" => $settings,
         ]);
     }

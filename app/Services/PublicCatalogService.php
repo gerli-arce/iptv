@@ -96,11 +96,21 @@ class PublicCatalogService
             ->take(self::SEASONAL_LIMIT)
             ->values();
 
+        // Canales de demostracion elegidos en el admin (seccion web-...); se completan con su categoria real.
+        $byId = $channels->keyBy('id');
+        $curated = collect($this->curatedChannels())->map(fn ($c) => [
+            'id' => $c['id'],
+            'name' => $c['name'],
+            'logo' => $c['logo'] ?: ($byId[$c['id']]['logo'] ?? null),
+            'category' => $byId[$c['id']]['category'] ?? null,
+        ]);
+
         return [
             'source' => 'catalog',
             'updated_at' => now()->toIso8601String(),
             'counts' => ['channels' => $channels->count(), 'movies' => $movies->count(), 'series' => $shows->count()],
-            'channels' => $channels->all(),
+            'curated' => $curated->isNotEmpty(),
+            'channels' => $curated->isNotEmpty() ? $curated->values()->all() : $channels->all(),
             'movies' => $newest($movies, self::MOVIES_LIMIT)->map(fn ($m) => $this->publicTitle($m))->all(),
             'series' => $newest($shows, self::SERIES_LIMIT)->map(fn ($s) => $this->publicTitle($s))->all(),
             'seasonal' => $seasonal->map(fn ($i) => $this->publicTitle($i))->all(),
@@ -114,10 +124,17 @@ class PublicCatalogService
         $feed = $this->feed();
         $byType = ['live' => [], 'movie' => [], 'series' => []];
 
+        $curated = $this->curatedChannels($feed);
+        if ($curated) {
+            foreach ($curated as $channel) {
+                $byType['live'][$channel['id']] = $channel + ['category' => null];
+            }
+        }
+
         foreach (($feed['sections'] ?? []) as $section) {
             foreach (($section['items'] ?? []) as $item) {
                 $type = strtolower((string) ($item['content_type'] ?? ''));
-                if (! isset($byType[$type]) || empty($item['active'] ?? true)) {
+                if (! isset($byType[$type]) || empty($item['active'] ?? true) || ($type === 'live' && $curated)) {
                     continue;
                 }
                 $name = (string) ($item['custom_title'] ?? $item['title'] ?? '');
@@ -136,12 +153,36 @@ class PublicCatalogService
             'source' => 'feed',
             'updated_at' => now()->toIso8601String(),
             'counts' => ['channels' => count($byType['live']), 'movies' => count($byType['movie']), 'series' => count($byType['series'])],
+            'curated' => (bool) $curated,
             'channels' => array_values($byType['live']),
             'movies' => array_values($byType['movie']),
             'series' => array_values($byType['series']),
             'seasonal' => [],
             'featured' => $this->featured($feed),
         ];
+    }
+
+    /**
+     * Canales de demostracion elegidos a mano en el admin: secciones solo web (slug "web-...") de tipo en vivo,
+     * en su orden. Vacio si no hay ninguna.
+     */
+    private function curatedChannels(?array $feed = null): array
+    {
+        $feed ??= $this->feed();
+
+        return collect($feed['web_sections'] ?? [])
+            ->filter(fn ($s) => is_array($s) && strtolower((string) ($s['content_type'] ?? '')) === 'live')
+            ->flatMap(fn ($s) => $s['items'] ?? [])
+            ->filter(fn ($i) => is_array($i) && ($i['active'] ?? true) && strtolower((string) ($i['content_type'] ?? 'live')) === 'live')
+            ->map(fn ($i) => [
+                'id' => (int) ($i['external_id'] ?? 0),
+                'name' => $this->cleanName((string) ($i['custom_title'] ?? $i['title'] ?? '')),
+                'logo' => $this->image($i['custom_image'] ?? null),
+            ])
+            ->filter(fn ($c) => $c['id'] && $c['name'] !== '' && ! preg_match(self::ADULT, $c['name']))
+            ->unique('id')
+            ->values()
+            ->all();
     }
 
     /** Destacados para el banner: los del feed del admin (ya tienen imagen elegida a mano). */
