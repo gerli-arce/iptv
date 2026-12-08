@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Web\PortalController;
 use App\Http\Controllers\Web\ImageProxyController;
+use App\Http\Controllers\Web\PublicCatalogController;
 use App\Http\Controllers\Web\SeoController;
 use App\Http\Controllers\Web\TrialController;
 use Illuminate\Support\Facades\Route;
@@ -27,6 +28,18 @@ if (config('app.target') === 'admin') {
 
 Route::get('/', [PortalController::class, 'landing'])->name('landing');
 Route::get('/prueba-gratis', [TrialController::class, 'show'])->name('trial.show');
+// Vitrina sin login de la pagina principal: solo nombres e imagenes, nunca video ni credenciales.
+// Sin sesion ni cookies: una respuesta con Set-Cookie no la guarda ningun CDN.
+Route::get('/api/public/catalog', [PublicCatalogController::class, 'show'])
+    ->middleware('throttle:public-api')
+    ->withoutMiddleware([
+        \Illuminate\Cookie\Middleware\EncryptCookies::class,
+        \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+        \Illuminate\Session\Middleware\StartSession::class,
+        \Illuminate\View\Middleware\ShareErrorsFromSession::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ])
+    ->name('catalog.public');
 Route::post('/api/trial', [TrialController::class, 'store'])->middleware('throttle:trial')->name('trial.store');
 Route::get('/login', [PortalController::class, 'showLogin'])->name('login');
 // La app es de una sola pagina, pero cada vista tiene su URL (/app/tv, /app/peliculas...): todas cargan la misma app.

@@ -27,7 +27,7 @@ const Header = () => {
             {xmasDecor ? <ChristmasLogo>{logo}</ChristmasLogo> : logo}
           </a>
 
-          <nav className="hidden items-center gap-1 text-sm font-medium text-zinc-400 md:flex">
+          <nav className="hidden items-center gap-1 text-sm font-medium text-zinc-400 lg:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}

@@ -6,10 +6,11 @@ export const BRAND = {
 };
 
 export const NAV_LINKS = [
-  { label: "Caracteristicas", href: "#features" },
+  { label: "En vivo", href: "#en-vivo" },
+  { label: "Películas", href: "#peliculas" },
+  { label: "Series", href: "#series" },
   { label: "Descargas", href: "#downloads" },
   { label: "Planes", href: "#pricing" },
-  { label: "Testimonios", href: "#testimonials" },
   { label: "Preguntas", href: "#faq" },
 ];
 

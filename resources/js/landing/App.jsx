@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import CatalogShowcase from "./components/catalog/CatalogShowcase";
+import ContentGate from "./components/catalog/ContentGate";
 import Header from "./components/layout/Header";
 import LeadModal from "./components/layout/LeadModal";
 import ManualModal from "./components/layout/ManualModal";
@@ -28,6 +30,11 @@ function LandingApp() {
   // Con la prueba automatica apagada, /#prueba-gratis (y /prueba-gratis, que redirige aqui) abre la demo por WhatsApp.
   const [lead, setLead] = useState(() => (window.location.hash === TRIAL_HASH && !TRIAL_ENABLED ? DEMO_LEAD : null));
 
+  // Canal o titulo elegido en la vitrina publica (abre la invitacion a probar o iniciar sesion).
+  const [gateItem, setGateItem] = useState(null);
+  const closeGate = useCallback(() => setGateItem(null), []);
+  const openDemo = useCallback(() => setLead(DEMO_LEAD), []);
+
   const closeLead = () => {
     setLead(null);
     // Sin el hash, recargar la pagina no vuelve a abrir el formulario.
@@ -41,12 +48,14 @@ function LandingApp() {
     <div className="relative min-h-screen overflow-x-hidden bg-ink font-display text-zinc-100 antialiased selection:bg-coral/30">
       <ManualModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
       <LeadModal lead={lead} onClose={closeLead} />
+      <ContentGate item={gateItem} trialHref={TRIAL_ENABLED ? TRIAL_URL : null} onOpenDemo={openDemo} onClose={closeGate} />
 
       <div className="relative z-10">
         <InstallHost />
         <Header />
         <main>
-          <Hero trialHref={TRIAL_ENABLED ? TRIAL_URL : null} onOpenDemo={() => setLead(DEMO_LEAD)} />
+          <Hero trialHref={TRIAL_ENABLED ? TRIAL_URL : null} onOpenDemo={openDemo} />
+          <CatalogShowcase onSelect={setGateItem} />
           <About />
           <Features />
           <Downloads onOpenManual={() => setIsModalOpen(true)} />
